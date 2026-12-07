@@ -55,8 +55,32 @@ router.get("/teams/:teamAbbr/games", (req, res) => {
       AND home_score IS NOT NULL
       AND away_score IS NOT NULL
     ORDER BY game_date DESC
-    LIMIT 3
+    LIMIT 10
   `).all(teamAbbr, teamAbbr);
+
+  res.json(games);
+});
+
+router.get("/games/history", (req, res) => {
+  const {season, week} = req.query
+  const games = db.prepare(`
+    SELECT
+      game_id AS eventId,
+      game_date,
+      home.team_name AS homeTeam,
+      away.team_name AS awayTeam,
+      home_score AS homeScore,
+      away_score AS awayScore,
+      game_status AS status
+    FROM games
+    LEFT JOIN teams AS home ON home.team_abbr = games.home_team
+    LEFT JOIN teams AS away ON away.team_abbr = games.away_team
+    WHERE (season = ? AND week = ?)
+      AND game_status = 'final'
+      AND home_score IS NOT NULL
+      AND away_score IS NOT NULL
+    ORDER BY game_date DESC
+  `).all(season, week);
 
   res.json(games);
 });
@@ -102,7 +126,10 @@ router.get("/players/:playerId/stats", (req, res) => {
             ps.*,
             g.season,
             g.week,
-            g.game_date
+            g.game_date,
+            g.home_team,
+            g.away_team,
+            g.game_type
         FROM player_stats ps
         JOIN games g ON ps.game_id = g.game_id
         WHERE ps.player_id = ?
@@ -115,4 +142,40 @@ router.get("/players/:playerId/stats", (req, res) => {
     });
 });
 
+router.get("/games/:gameId/stats", (req, res) => {
+    const { gameId } = req.params;
+
+    const game = db.prepare(`
+        SELECT *
+        FROM games
+        WHERE game_id = ?
+    `).get(gameId);
+
+    if (!game) {
+        return res.status(404).json({
+            error: "Game not found"
+        });
+    }
+
+    const stats = db.prepare(`
+        SELECT
+            ps.*,
+            p.player_name,
+            g.season,
+            g.week,
+            g.game_date,
+            g.home_team,
+            g.away_team,
+            g.game_type
+        FROM player_stats ps
+        JOIN games g ON ps.game_id = g.game_id
+        JOIN players p ON ps.player_id = p.player_id
+        WHERE ps.game_id = ?
+    `).all(gameId);
+
+    res.json({
+        game,
+        stats
+    });
+});
 export default router;
