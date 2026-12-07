@@ -481,3 +481,40 @@ iframe {
   width: fit-content;
   flex-direction: row;
 }
+
+/*gamepage style */
+.games > select{
+  margin-right: 12px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+}
+
+.games > input{
+  margin-bottom: 16px;
+}
+
+.game-scoreboard {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  text-align: center;
+  gap: 24px;
+  padding: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.game-scoreboard h1 {
+  font-size: 48px;
+  margin: 12px;
+}
+
+.game-back-button {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 16px;
+  margin-bottom: 20px !important;
+  cursor: pointer
+}
