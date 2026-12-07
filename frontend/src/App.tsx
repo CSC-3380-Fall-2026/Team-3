@@ -30,6 +30,7 @@ function App() {
   const navigate = (page: Page) => {
     setCurrentPage(page);
     setSelectedPlayer(null);
+    setSelectedGame(null);
   };
 
   return (
@@ -106,11 +107,8 @@ function App() {
 
             {currentPage === "team" && <TeamPage teamAbbr={selectedTeam ?? undefined} />}
 
-            {currentPage === "game" && selectedGame !== null && (
-              <GamePage game={selectedGame} />
-            )}
-            {currentPage === "game" && selectedGame === null && (
-              <p>No game selected</p>
+            {currentPage === "game" && (
+              <GamePage game={selectedGame} onSelectGame={setSelectedGame}/>
             )}
 
             {currentPage === "chatbot" && <ChatbotPage />}
