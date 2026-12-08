@@ -1,5 +1,4 @@
 import {useEffect, useState} from "react";
-import {players} from "../data/mockdata";
 import {getData} from "../api";
 
 type SearchPageProps = {
@@ -95,8 +94,6 @@ function SearchPage({ onSelectPlayer, onSelectGame, onSelectTeam }: SearchPagePr
   }, []);
 
   const searchTerm = subSearch.toLowerCase();
-  const filteredPlayers = players.filter((player)=>
-    player.toLowerCase().includes(searchTerm));
 
   const filteredTeams = teams.filter((team: Team)=>
     team.team_name.toLowerCase().includes(searchTerm) ||
@@ -165,8 +162,12 @@ return (
     {subSearch !== ""&&(
     <section>
     <h2>Players</h2>
-      {subSearch !== "" && searchResults.length === 0 ? (
-  <p>No players found.</p>
+      {searchLoading ? (
+        <p>Loading Players...</p>
+      ): searchError ? (
+        <p>{searchError}</p>
+      ) : searchResults.length === 0 ?(
+        <p>No players found</p>
 ) : (
   searchResults.map((player) => (
   <button

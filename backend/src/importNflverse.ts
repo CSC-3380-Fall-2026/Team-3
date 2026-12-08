@@ -2,7 +2,7 @@ import db from "./database";
 import {createReadStream} from "fs";
 import {parse} from "csv-parse";
 import {resolve} from 'node:path';
-const seasons = [2020,2021,2022,2023,2024,2025,2026]
+const seasons = [2026]
 const playerStatsFilePath = (season: number) => resolve(__dirname, `../../data/stats_player_week_${season}.csv`);
 const playByPlayFilePath = (season: number) => resolve(__dirname, `../../data/play_by_play_${season}.csv`);
 
@@ -91,8 +91,8 @@ async function importGamesFromPbp(season:number) {
             Number(row.week),
             row.season_type,
             row.game_date,
-            toNull(row.home_team),
-            toNull(row.away_team),
+            (row.home_team),
+            (row.away_team),
             Number(row.home_score),
             Number(row.away_score),
             "final"
