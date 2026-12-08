@@ -16,17 +16,29 @@ type GamePlayerStats = {
   receiving_yards: number | null;
   receiving_tds: number | null;
   fumbles_lost: number | null;
-  season: number;
-  week: number;
-  game_date: string | null;
-  home_team: string;
-  away_team: string;
-  game_type: string;
+  season?: number;
+  week?: number;
+  game_date?: string | null;
+  home_team?: string;
+  away_team?: string;
+  game_type?: string;
 };
 
 type GameProfileResponse = {
   stats: GamePlayerStats[];
 };
+
+type ESPN = {
+  playerId: string;
+  playerName: string;
+  teamAbbr: string;
+  statType: string;
+  stats: Record<string, string | number | null>;
+}
+
+type ESPNResponse = {
+  players: ESPN[];
+}
 
 function GamePage({ game, onSelectGame }: { game: Game | null; onSelectGame: (Game: Game | null) => void }) {
   const [games, setGames] = useState<Game[]>([]);
@@ -82,15 +94,58 @@ function GamePage({ game, onSelectGame }: { game: Game | null; onSelectGame: (Ga
       setStatsLoading(true);
       setStatsError("");
       setStats([]);
-      if (!game.eventId.includes("_")){
-        setStatsLoading(false);
-        return;
-      }
       try {
+        if(game.eventId.includes("_")){
         const data = await getData<GameProfileResponse>(`/games/${encodeURIComponent(game.eventId)}/stats`);
         if (active) {
           setStats(data.stats);
         }
+      }else {
+        const data = await getData<ESPNResponse>(`/games/${encodeURIComponent(game.eventId)}/players`);
+        if (active) {
+          const offPlayers = data.players.filter (player => player.statType === "passing" || player.statType === "rushing" || player.statType === "receiving")
+          const cvPlayers = offPlayers.map((player) => ({
+            player_id: player.playerId,
+            player_name: player.playerName,
+            game_id: game.eventId,
+            team_abbr: player.teamAbbr,
+            passing_yards: player.statType === "passing" &&
+            player.stats.YDS != null
+            ? Number(player.stats.YDS)
+            :null,
+            passing_tds: player.statType === "passing" &&
+            player.stats.TD != null
+            ? Number(player.stats.TD)
+            :null,
+            passing_interceptions: player.statType === "passing" &&
+            player.stats.INT != null
+            ? Number(player.stats.INT)
+            :null,
+            rushing_yards: player.statType === "rushing" &&
+            player.stats.YDS != null
+            ? Number(player.stats.YDS)
+            :null,
+            rushing_tds: player.statType === "rushing" &&
+            player.stats.TD != null
+            ? Number(player.stats.TD)
+            :null,
+            receptions: player.statType === "receiving" &&
+            player.stats.REC != null
+            ? Number(player.stats.REC)
+            :null,
+            receiving_yards: player.statType === "receiving" &&
+            player.stats.YDS != null
+            ? Number(player.stats.YDS)
+            :null,
+            receiving_tds: player.statType === "receiving" &&
+            player.stats.TD != null
+            ? Number(player.stats.TD)
+            :null,
+            fumbles_lost: null,
+          }))
+          setStats(cvPlayers);
+        }
+      }
       } catch {
         if (active) {
           setStatsError("Unable to load games. Please try again later.");
