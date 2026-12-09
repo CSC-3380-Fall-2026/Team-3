@@ -90,3 +90,19 @@
 .nfl-chat-error {
   color: #b45309;
 }
+.nfl-bubble.assistant {
+  background: #141c25;
+  color: #ffffff;
+  border: 1px solid #303b46;
+}
+
+.nfl-bubble.user {
+  background: #1e3838;
+  color: #ffffff;
+  border: 1px solid #54b6a7;
+}
+
+.nfl-bubble p,
+.nfl-bubble strong {
+  color: #ffffff;
+}
