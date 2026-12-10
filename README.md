@@ -6,9 +6,9 @@ Design Lead: Michael Vocke (MichaelVocke)\
 Quality Assurance Tester: Anthony Lee (antwonytony)
 
 ## About Our Software
-SmartBet is a sports analytics website for researching live NFL games, comparing sportsbook odds, and making fantasy football lineup decisions. Our goal is to give users access to historical performance data and situational analysis in one place, without a paywall.
+SmartBet is a sports analytics website for researching live NFL games and making fantasy football lineup decisions. It brings historical performance data and situational analysis together in one place without a paywall.
 
-Users are able to compare a player’s current game performance with similar situations from previous games. These comparisons will show historical outcomes, estimated probabilities, and how often the player finished above or below a given betting line. Users can ask the chatbot questions about players, teams, and games. SmartBet also compares player prop lines and odds across sportsbooks through the optional player props API.
+Users are able to compare a player’s current game performance with similar situations from previous games. These comparisons will show historical outcomes, estimated probabilities, and how often the player finished above or below a given betting line. Users can ask the chatbot questions about players, teams, and games.
 
 For fantasy football, SmartBet includes a Start-Sit tool that compares players using historical fantasy points calculated with the user's selected scoring format.
 
@@ -18,7 +18,6 @@ Live and Historical NFL Data
 - View live scores and player statistics.
 - Search for players, teams, and games.
 - Explore historical NFL data from nflverse.
-- Compare available player prop lines and odds through the optional sportsbook API.
 
 Sports Data Chatbot and Situational Prediction Engine
 - Ask questions about NFL players, games, and historical performance.
@@ -32,26 +31,17 @@ Fantasy Football Start-Sit Tool
 - Calculate fantasy points from past game stats using the selected scoring format.
 - Rank players by their average fantasy points to help with lineup decisions.
 
-Potential Future Features
-- Support for additional sports and leagues.
-- Pregame and long-term betting analysis.
-- Social media sharing.
-- Full fantasy roster and league analysis.
-
-**Responsible Gambling**
-SmartBet will provide statistical analysis for informational purposes. Historical results and projections do not guarantee future outcomes. We plan to include responsible gambling reminders throughout the site.
-
-
 ## Platforms Tested On
 
 - macOS (MacBook)
 - Debian 13 Linux (x86-64)
+- Windows 11
   
 ## Important Links
 
 - [Kanban Board](https://github.com/users/dthriffiley/projects/1/views/1)
 - [Design Mockups](https://github.com/CSC-3380-Fall-2026/Team-3/commit/66a8251647281643278057a807cafa27f5bedf36)
-- [Code Standards and ESLint Configuration](frontend/eslint.config.ts)
+- [Coding Standards Reference — Google TS/JS Style Guide](https://google.github.io/styleguide/tsguide.html)
 
 ### Dependencies
 
@@ -84,36 +74,61 @@ npm ci --prefix frontend
 
 The last two commands install the exact package versions listed in the backend and frontend lockfiles.
 
+
 ### Run the Project
 
-Open two terminals in the `Team-3` folder. Leave both running while you use the app.
+1. In the terminal you used to install the packages, stay in the `Team-3` folder and start the backend:
 
-**Terminal 1 — Backend**
+   ```sh
+   npm run dev --prefix backend
+   ```
 
-```sh
-npm run dev --prefix backend
-```
+2. Leave that terminal running. In your browser, open [http://localhost:3000/api/test](http://localhost:3000/api/test). If you see `Backend is running`, move on to the next step.
 
-Wait for `Server running on port 3000`. Open [http://localhost:3000/api/test](http://localhost:3000/api/test) and check for the message `Backend is running`.
+3. Open a second terminal and navigate to the folder that contains Team-3, then run the commands below.
+   
+   ```sh
+   cd Team-3
+   npm run dev --prefix frontend
+   ```
 
-**Terminal 2 — Frontend**
+   If your second terminal already opened inside `Team-3`, skip `cd Team-3`.
 
-```sh
-npm run dev --prefix frontend
-```
+4. In the second terminal, find the line labeled `Local:`. Open the URL shown on that line in your browser. This opens SmartBet.
 
-Open [http://localhost:5173](http://localhost:5173) or use the local URL printed by Vite. On the **NFL Data** page, search for **Patrick Mahomes** to check that the frontend can load player data from the backend.
+5. Select **NFL Data** and search for **Patrick Mahomes**. If his player data appears, the frontend is connected to the backend.
 
-Press **Ctrl+C** in each terminal to stop the servers.
+Keep both terminals running while you use SmartBet. When you're finished, press **Ctrl+C** in each terminal to stop the servers.
 
 ### Database and API Setup
 
 The repository includes `smartbet.db` in the `Team-3` folder. Keep it there so the backend can open it. You can start the app and look up historical data without installing SQLite separately, running a seed command, or entering an API key.
 
-Live ESPN data requires internet access. To use the optional player props endpoint, set `SPORTSGAMEODDS_API_KEY` in the backend terminal before starting the server.
+Live ESPN data requires internet access.
+
+## How to Use SmartBet
+
+### Viewing NFL Games
+
+1. Open the URL shown on the Local: line in the frontend terminal.
+2. Use the week selector to choose an NFL week.
+3. Select an earlier week if you want to see completed games and final scores.
+
+> **Week 14 at submission:** SmartBet shows 0 games played for Week 14 at the time of submission.
+
+## How to Use the Chatbot
+
+1. Open SmartBet and select the chatbot.
+2. Type a direct question with the player's full name, such as `Who is Tyler Shough?`
+3. Submit the question. The chatbot should return the player's name, position, and team.
+
+Example response:
+
+    Player: Tyler Shough
+    Position: QB
+    Team: New Orleans Saints
 
 ## APIs and Data Sources
 
 - **nflverse** — Historical NFL play-by-play data.
 - **ESPN API** — Live NFL game data and scores.
-- **SportsGameOdds** — Sportsbook lines and odds for the optional player props endpoint.
