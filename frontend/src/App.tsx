@@ -31,6 +31,7 @@ function App() {
     setCurrentPage(page);
     setSelectedPlayer(null);
     setSelectedGame(null);
+    setSelectedTeam(null);
   };
 
   return (
@@ -105,7 +106,7 @@ function App() {
 
             {currentPage === "predictions" && <PredictionPageTest />}
 
-            {currentPage === "team" && <TeamPage teamAbbr={selectedTeam ?? undefined} />}
+            {currentPage === "team" && <TeamPage teamAbbr={selectedTeam ?? undefined} onSelectTeam={setSelectedTeam}/>}
 
             {currentPage === "game" && (
               <GamePage game={selectedGame} onSelectGame={setSelectedGame}/>
