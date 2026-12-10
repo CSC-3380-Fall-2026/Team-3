@@ -1,4 +1,6 @@
 # SmartBet: Team 3
+
+## Members
 Project Manager: Dominic Thriffiley (dthriffiley)\
 Communications Lead: Lucas Gaudiosi (LucasGaudiosi)\
 Git Master: DeJohn Thompson (DeJohn-T)\
@@ -42,8 +44,10 @@ Fantasy Football Start-Sit Tool
 - [Kanban Board](https://github.com/users/dthriffiley/projects/1/views/1)
 - [Design Mockups](https://github.com/CSC-3380-Fall-2026/Team-3/commit/66a8251647281643278057a807cafa27f5bedf36)
 - [Coding Standards Reference — Google TS/JS Style Guide](https://google.github.io/styleguide/tsguide.html)
+- [Coding Standards Reference — Airbnb React/JSX Style Guide](https://github.com/airbnb/javascript/tree/master/react)
+- [Coding Standards Reference — SQL Style Guide](https://www.sqlstyle.guide/)
 
-### Dependencies
+## Dependencies
 
 Install [Git](https://git-scm.com/downloads) and [Node.js 24.22.3](https://nodejs.org/dist/v24.22.3/). The Node.js installer includes npm. The local setup was tested with Git 2.56.1, Node.js 24.22.3, and npm 11.21.3.
 
@@ -61,7 +65,7 @@ npm --version
 npm installs the frontend and backend packages during setup. Any text editor works. No IDE extensions or paid tools are required.
 
 ## How to Run Dev and Test Environment
-### Clone and Install
+### Downloading Dependencies (Clone and Install)
 
 Open a terminal in the folder where you want to save the project. Run these commands in order:
 
@@ -75,7 +79,7 @@ npm ci --prefix frontend
 The last two commands install the exact package versions listed in the backend and frontend lockfiles.
 
 
-### Run the Project
+### Commands to Run the Project
 
 1. In the terminal you used to install the packages, stay in the `Team-3` folder and start the backend:
 
@@ -96,9 +100,19 @@ The last two commands install the exact package versions listed in the backend a
 
 4. In the second terminal, find the line labeled `Local:`. Open the URL shown on that line in your browser. This opens SmartBet.
 
-5. Select **NFL Data** and search for **Patrick Mahomes**. If his player data appears, the frontend is connected to the backend.
+5. Select **NFL Data**, type **Patrick Mahomes** in the search box, and click **Search**. If his player data appears, the frontend is connected to the backend.
 
 Keep both terminals running while you use SmartBet. When you're finished, press **Ctrl+C** in each terminal to stop the servers.
+
+### Run the Tests
+
+From the `Team-3` folder, run the backend tests:
+
+```sh
+npm test --prefix backend
+```
+
+All 40 tests should pass.
 
 ### Database and API Setup
 
@@ -111,22 +125,24 @@ Live ESPN data requires internet access.
 ### Viewing NFL Games
 
 1. Open the URL shown on the Local: line in the frontend terminal.
-2. Use the week selector to choose an NFL week.
+2. Select **Games** in the top menu, then use the week selector to choose an NFL week.
 3. Select an earlier week if you want to see completed games and final scores.
 
-> **Week 14 at submission:** SmartBet shows 0 games played for Week 14 at the time of submission.
+> **Week 14 at submission:** As of submission (December 9, 2026), no Week 14 games have been played, so the current week's games show as Scheduled with 0-0 scores. Choose week **13** to see final scores.
 
 ## How to Use the Chatbot
 
-1. Open SmartBet and select the chatbot.
+1. Open SmartBet and select **Chatbot** in the top menu.
 2. Type a direct question with the player's full name, such as `Who is Tyler Shough?`
-3. Submit the question. The chatbot should return the player's name, position, and team.
+3. Click **Send**. The chatbot should return the player's name, position, and team.
 
 Example response:
 
     Player: Tyler Shough
     Position: QB
     Team: New Orleans Saints
+
+To get a stat, type the player's full name followed by the stat, such as `Patrick Mahomes passing yards`. The chatbot returns the stat with the season and week it came from. You can also click one of the suggested questions above the text box.
 
 ## APIs and Data Sources
 
