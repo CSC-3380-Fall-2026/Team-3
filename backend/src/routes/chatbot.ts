@@ -199,7 +199,12 @@ router.post("/chatbot", (req, res) => {
       });
     }
 
-    const question = message.toLowerCase().trim();
+    const question = message
+      .toLowerCase()
+      .trim()
+      .replace(/[’]/g, "'")
+      .replace(/[-–]/g, " ")
+      .replace(/\s+/g, " ");
 
     if (isGamblingOrFantasyRequest(question)) {
       return res.json({
@@ -221,16 +226,35 @@ router.post("/chatbot", (req, res) => {
 
       return (
         includesPhrase(question, fullName) ||
-        includesPhrase(question, abbreviation) ||
+        (
+          abbreviation !== "no" &&
+          abbreviation !== "ne" &&
+          includesPhrase(question, abbreviation)
+        ) ||
         aliases.some((alias) => includesPhrase(question, alias))
       );
     });
 
-    const matchedPlayers = players.filter((player) => {
+    let matchedPlayers = players.filter((player) => {
       const name = player.player_name.trim();
 
-      return name.length > 0 && includesPhrase(question, name.toLowerCase());
+      return (
+        name.length > 0 &&
+        includesPhrase(question, name.toLowerCase())
+      );
     });
+
+    if (matchedPlayers.length === 0) {
+      matchedPlayers = players.filter(player => {
+        const lastName =
+          player.player_name.trim().split(/\s+/).pop() || "";
+
+        return (
+          lastName.length >= 4 &&
+          includesPhrase(question, lastName)
+        );
+      });
+    }
 
     if (matchedPlayers.length > 1) {
       return res.json({
@@ -252,7 +276,8 @@ router.post("/chatbot", (req, res) => {
           games.week,
           games.game_date,
           CASE
-            WHEN games.home_team = players.team_abbr THEN games.away_team
+            WHEN games.home_team = players.team_abbr
+              THEN games.away_team
             ELSE games.home_team
           END AS opponent,
           player_stats.passing_yards,
@@ -302,7 +327,9 @@ router.post("/chatbot", (req, res) => {
         selectedStats = selectedStats.filter(
           (stat) => stat.season === Number(requestedSeason[1])
         );
-      } else if (/\b(this season|current season|season totals)\b/i.test(question)) {
+      } else if (
+        /\b(this season|current season|season totals)\b/i.test(question)
+      ) {
         const latestSeason = Math.max(
           ...allStats.map((stat) => stat.season)
         );
@@ -325,8 +352,89 @@ router.post("/chatbot", (req, res) => {
         });
       }
 
-      const wantsTotals =
-        /\b(total|totals|overall|career|season|combined)\b/i.test(question);
+      const wantsTotals = !requestedWeek && (
+        Boolean(requestedSeason) ||
+        /\b(total|totals|overall|career|season|combined)\b/i.test(question)
+      );
+
+      const metrics: [RegExp, keyof PlayerStat, string][] = [
+        [
+          /passing yards|pass yards/i,
+          "passing_yards",
+          "Passing yards"
+        ],
+        [
+          /passing touchdowns|passing tds|pass tds/i,
+          "passing_tds",
+          "Passing touchdowns"
+        ],
+        [
+          /rushing yards|rush yards/i,
+          "rushing_yards",
+          "Rushing yards"
+        ],
+        [
+          /receiving yards/i,
+          "receiving_yards",
+          "Receiving yards"
+        ],
+        [
+          /receptions|catches/i,
+          "receptions",
+          "Receptions"
+        ],
+        [
+          /interceptions/i,
+          "interceptions",
+          "Interceptions"
+        ],
+        [
+          /rushing touchdowns|rushing tds|rush tds/i,
+          "rushing_tds",
+          "Rushing touchdowns"
+        ],
+        [
+          /receiving touchdowns|receiving tds/i,
+          "receiving_tds",
+          "Receiving touchdowns"
+        ],
+        [
+          /fumbles/i,
+          "fumbles",
+          "Fumbles"
+        ]
+      ];
+
+      const metric = metrics.find(
+        ([pattern]) => pattern.test(question)
+      );
+
+      if (metric) {
+        const [, field, label] = metric;
+
+        const records = wantsTotals
+          ? selectedStats
+          : selectedStats.slice(0, 1);
+
+        const values = records
+          .map(stat => stat[field])
+          .filter(
+            (value): value is number => typeof value === "number"
+          );
+
+        const scope = wantsTotals
+          ? `${records.length} matching game records`
+          : `Season ${records[0].season}, Week ${records[0].week}`;
+
+        return res.json({
+          answer:
+            `${profile}\n\n${label}: ${
+              values.length
+                ? values.reduce((a, b) => a + b, 0)
+                : "Not recorded"
+            }\n${scope} (${values.length} records with this statistic).`
+        });
+      }
 
       let answer = `${profile}\n\n`;
 
@@ -334,6 +442,7 @@ router.post("/chatbot", (req, res) => {
         const totals = getTotals(selectedStats);
 
         answer += `Recorded statistics across ${selectedStats.length} game records:\n`;
+
         answer += [
           `Passing yards: ${totals.passing_yards}`,
           `Passing touchdowns: ${totals.passing_tds}`,
@@ -345,6 +454,7 @@ router.post("/chatbot", (req, res) => {
           `Receptions: ${totals.receptions}`,
           `Fumbles: ${totals.fumbles}`
         ].join("\n");
+
       } else {
         const stat = selectedStats[0];
 
@@ -443,11 +553,13 @@ router.post("/chatbot", (req, res) => {
       answer:
         "I couldn't identify a specific NFL team or player in that question. Try asking about a team by its full name or nickname, a player's full name, a game result, or recorded player statistics."
     });
+
   } catch (error) {
     console.error("Chatbot error:", error);
 
     return res.status(500).json({
-      error: "The chatbot couldn't retrieve information from the database. Please try again."
+      error:
+        "The chatbot couldn't retrieve information from the database. Please try again."
     });
   }
 });
