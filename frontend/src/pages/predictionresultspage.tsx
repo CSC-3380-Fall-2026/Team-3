@@ -44,7 +44,7 @@ function PredictionResultsPage() {
     useState<historicalResults | null>(null);
 
   return (
-    <main style={{ maxWidth: "1100px", margin: "0 auto" }}>
+    <main className="prediction-page" style={{ maxWidth: "1100px", margin: "0 auto" }}>
       <h1>SmartBet Prediction Results</h1>
       <label htmlFor="player-name">Player Name </label>
       <input
